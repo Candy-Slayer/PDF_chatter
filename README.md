@@ -1,64 +1,46 @@
-# PDF Analyzer
+# Multi-Tool Agent
 
-A RAG (Retrieval-Augmented Generation) app that lets you chat with any PDF using Gemini and FAISS.
-
----
+A LangGraph agent that answers questions using three tools: PDF retrieval (RAG), web search, and a calculator.
 
 ## Stack
 
-- Gemini 2.5 Flash — LLM
-- Gemini Embedding 001 — embeddings
+- Groq `openai/gpt-oss-20b` — LLM
+- Gemini `gemini-embedding-001` — embeddings
 - FAISS — vector store
-- LangChain — RAG pipeline
-- Streamlit — UI
-
----
+- LangGraph — agent loop
+- Tavily — web search
 
 ## Setup
 
-1. Clone the repo and install dependencies:
+1. Install dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-2. Create a `.env` file in the root folder:
+2. Create a `.env` file in the project root:
 
 ```
+GROQ_API_KEY=your_key_here
 GOOGLE_API_KEY=your_key_here
+TAVILY_API_KEY=your_key_here
 ```
 
-3. Run the app:
-
-```bash
-streamlit run app.py
-```
-
----
+3. Place the PDF at `alice.pdf` in the project root, then run `Agent.ipynb` from top to bottom.
 
 ## Usage
 
-- Upload any PDF using the file uploader
-- Ask questions about its content in the chat
-- The app only answers from the document, not outside knowledge
-- The FAISS index is saved locally so re-uploading the same PDF skips re-embedding
+The agent tries `pdf_memory` first, falls back to `web_search` when the PDF has no relevant passage, and uses `calculator` for arithmetic. Answers cite `[PDF page N]`, a source URL, or `[calculator]`.
 
----
+The FAISS index is saved as `alice_faiss_index/` and reused on later runs. Delete the folder after changing the PDF.
 
 ## Project Structure
 
 ```
 .
-├── app.py               # Streamlit app
-├── main.ipynb           # Original notebook (experimentation)
+├── Agent.ipynb
+├── alice.pdf            # Not committed
 ├── requirements.txt
 ├── .env                 # Not committed
 └── README.md
 ```
-
----
-
-## Notes
-
-- Free tier API keys are limited to 100 embedding requests per minute. Large PDFs are embedded in batches with a delay to avoid hitting this limit.
-- The FAISS index is saved as a folder named `<pdf_name>_faiss_index` in the project root.
